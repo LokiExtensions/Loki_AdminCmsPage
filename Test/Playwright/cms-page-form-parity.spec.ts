@@ -18,6 +18,18 @@ function form(page: Page) {
     return page.locator('.loki-form');
 }
 
+function fieldsetTitle(page: Page, label: string) {
+    return form(page).locator('.fieldset-wrapper-title').filter({has: page.getByText(label, {exact: true})});
+}
+
+async function openFieldset(page: Page, label: string): Promise<void> {
+    const title = fieldsetTitle(page, label);
+    if (await title.getAttribute('aria-expanded') !== 'true') {
+        await title.click();
+    }
+    await expect(title).toHaveAttribute('aria-expanded', 'true');
+}
+
 test.describe('Loki CMS page form has parity with the core cms_page_form', () => {
     let marker = '';
     let ids: string[] = [];
@@ -37,6 +49,7 @@ test.describe('Loki CMS page form has parity with the core cms_page_form', () =>
     test('the form shows the values of the core data provider', async ({page}) => {
         await openLokiForm(page, marker, ids[0]);
         await expect(form(page).locator('input[data-name="title"]')).toHaveValue(`${marker} alpha`);
+        await openFieldset(page, 'Search Engine Optimization');
         await expect(form(page).locator('input[data-name="identifier"]')).toHaveValue(`${marker}-alpha`);
         await expect(form(page).locator('select[data-name="page_layout"]')).toHaveValue('1column');
         await expect(form(page).locator('select[data-name="store_id"] option:checked')).toHaveText(['All Store Views']);
@@ -46,6 +59,7 @@ test.describe('Loki CMS page form has parity with the core cms_page_form', () =>
     test('"Save" posts to cms/page/save and returns to the Loki form', async ({page}) => {
         await openLokiForm(page, marker, ids[0]);
         await form(page).locator('input[data-name="title"]').fill(`${marker} saved`);
+        await openFieldset(page, 'Search Engine Optimization');
         await form(page).locator('input[data-name="meta_title"]').fill(`${marker} meta`);
         await form(page).getByRole('button', {name: 'Save', exact: true}).click();
 
@@ -86,6 +100,7 @@ test.describe('Loki CMS page form has parity with the core cms_page_form', () =>
         await waitForLokiForm(page);
 
         await form(page).locator('input[data-name="title"]').fill(`${marker} new`);
+        await openFieldset(page, 'Search Engine Optimization');
         await form(page).locator('input[data-name="identifier"]').fill(`${marker}-new`);
         await form(page).locator('.action-toggle').click();
         await form(page).getByText('Save & Close', {exact: true}).click();
@@ -103,6 +118,29 @@ test.describe('Loki CMS page form has parity with the core cms_page_form', () =>
 
         await expect(page).toHaveURL(new RegExp(`/loki_cms_page/index/form/page_id/${ids[0]}/`));
         expect(await form(page).locator('input[data-name="title"]').evaluate(input => (input as HTMLInputElement).validity.valueMissing)).toBe(true);
+        expect(getPageStates(marker)[ids[0]].title).toBe(`${marker} alpha`);
+    });
+
+    test('collapsible fieldsets start closed like in the core form', async ({page}) => {
+        await openLokiForm(page, marker, ids[0]);
+        for (const label of ['Content', 'Search Engine Optimization', 'Page in Websites', 'Design', 'Custom Design Update']) {
+            await expect(fieldsetTitle(page, label)).toHaveAttribute('aria-expanded', 'false');
+        }
+        await expect(form(page).locator('input[data-name="meta_title"]')).toBeHidden();
+        await openFieldset(page, 'Search Engine Optimization');
+        await expect(form(page).locator('input[data-name="meta_title"]')).toBeVisible();
+    });
+
+    test('a required field in a closed fieldset opens that fieldset', async ({page}) => {
+        await openLokiForm(page, marker, ids[0]);
+        await openFieldset(page, 'Page in Websites');
+        await form(page).locator('select[data-name="store_id"]').selectOption([]);
+        await fieldsetTitle(page, 'Page in Websites').click();
+        await expect(form(page).locator('select[data-name="store_id"]')).toBeHidden();
+
+        await form(page).getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(form(page).locator('select[data-name="store_id"]')).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`/loki_cms_page/index/form/page_id/${ids[0]}/`));
         expect(getPageStates(marker)[ids[0]].title).toBe(`${marker} alpha`);
     });
 
