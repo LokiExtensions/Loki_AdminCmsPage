@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="loki_admin_components_grid"/>
+    <body>
+        <referenceContainer name="content">
+            <block name="loki_cms_page.grid" template="Loki_AdminComponents::grid.phtml">
+                <arguments>
+                    <argument name="ui_component" xsi:type="string">cms_page_listing</argument>
+                    <argument name="acl_resource" xsi:type="string">Magento_Cms::page</argument>
+                    <argument name="save_acl_resource" xsi:type="string">Magento_Cms::save</argument>
+                    <argument name="delete_acl_resource" xsi:type="string">Magento_Cms::page_delete</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>
