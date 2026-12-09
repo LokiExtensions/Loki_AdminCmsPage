@@ -4,5 +4,7 @@
     "sequence": [
         "Loki_AdminComponents",
         "Magento_Cms"
-    ]
+    ],
+    "phpcs_severity": "6",
+    "phpstan_level": "1"
 }
