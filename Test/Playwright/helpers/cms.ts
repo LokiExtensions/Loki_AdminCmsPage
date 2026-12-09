@@ -83,3 +83,11 @@ export async function waitForCoreGrid(page: Page): Promise<void> {
     await expect(coreGrid(page).locator('.admin__data-grid-wrap table.data-grid:visible')).toHaveCount(1, {timeout: 30000});
     await expect(page.locator('.admin__data-grid-loading-mask:visible')).toHaveCount(0, {timeout: 30000});
 }
+
+export async function waitForLokiForm(page: Page): Promise<void> {
+    await expect(page.locator('.loki-form')).toBeVisible();
+    await page.waitForFunction(() => {
+        const form = document.querySelector('.loki-form') as (Element & {_x_dataStack?: unknown[]}) | null;
+        return !!form && Array.isArray(form._x_dataStack) && form._x_dataStack.length > 0;
+    });
+}

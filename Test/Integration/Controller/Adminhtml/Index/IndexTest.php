@@ -40,7 +40,8 @@ class IndexTest extends AbstractBackendController
         $this->assertStringContainsString('cms/page/massDelete', $body);
         $this->assertStringContainsString('cms/page/massDisable', $body);
         $this->assertStringContainsString('name="namespace" value="cms_page_listing"', $body);
-        $this->assertStringContainsString('cms/page/edit/page_id/', $body);
+        $this->assertStringContainsString('loki_cms_page/index/form/page_id/', $body);
+        $this->assertStringContainsString('cms/page/delete/page_id/', $body);
         $this->assertStringContainsString('cms/page/inlineEdit', $body);
         $this->assertMatchesRegularExpression('/data-column="title"[^>]*@click\.prevent="sortColumn"/s', $body);
         $this->assertDoesNotMatchRegularExpression('/data-column="store_id"[^>]*@click\.prevent="sortColumn"/s', $body);
