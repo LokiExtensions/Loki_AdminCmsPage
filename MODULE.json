@@ -1,0 +1,8 @@
+{
+    "module_name": "Loki_AdminCmsPage",
+    "composer_name": "loki/magento2-admin-cms-page",
+    "sequence": [
+        "Loki_AdminComponents",
+        "Magento_Cms"
+    ]
+}
