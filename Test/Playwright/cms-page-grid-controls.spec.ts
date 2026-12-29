@@ -53,6 +53,16 @@ function activeFlags(): string[] {
     return ids.map(id => states[id]?.active);
 }
 
+async function searchCoreGrid(page: Page): Promise<void> {
+    const saved = page.waitForResponse(response => response.url().includes('/mui/bookmark/save')
+        && (response.request().postData() || '').includes(marker));
+    const search = coreGrid(page).locator('#fulltext').first();
+    await search.fill(`${marker} page3`);
+    await search.press('Enter');
+    await saved;
+    await waitForCoreGrid(page);
+}
+
 test.beforeEach(async ({page}) => {
     marker = createMarker();
     resetBookmarks();
@@ -180,13 +190,7 @@ test.describe('CMS grid inline edit and core bookmarks', () => {
     test('a core grid search is restored in the Loki grid', async ({page}) => {
         await gotoMenuLink(page, 'cms/page/');
         await waitForCoreGrid(page);
-        const saved = page.waitForResponse(response => response.url().includes('/mui/bookmark/save')
-            && (response.request().postData() || '').includes(marker));
-        const search = coreGrid(page).locator('#fulltext').first();
-        await search.fill(`${marker} page3`);
-        await search.press('Enter');
-        await saved;
-        await waitForCoreGrid(page);
+        await searchCoreGrid(page);
         const coreIds = await coreRowIds(page);
         expect(coreIds).toContain(ids[3]);
 
@@ -200,8 +204,9 @@ test.describe('CMS grid inline edit and core bookmarks', () => {
         const viewLabel = `View ${marker}`;
         await gotoMenuLink(page, 'cms/page/');
         await waitForCoreGrid(page);
-        const bookmarks = coreGrid(page).locator('.admin__data-grid-action-bookmarks').first();
-        await bookmarks.locator('button').first().click();
+        await searchCoreGrid(page);
+        const bookmarks = coreGrid(page).locator('.admin__data-grid-action-bookmarks:visible').first();
+        await bookmarks.locator('button.admin__action-dropdown').click();
         await bookmarks.getByText('Save View As...').click();
         const saved = page.waitForResponse(response => response.url().includes('/mui/bookmark/save')
             && decodeURIComponent((response.request().postData() || '').replace(/\+/g, ' ')).includes(viewLabel));

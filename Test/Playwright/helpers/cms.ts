@@ -13,6 +13,7 @@ export function seedPages(marker: string, pages: Array<{suffix: string, active: 
         sql(`INSERT INTO cms_page (title, identifier, is_active, page_layout, content) VALUES ('${title}', '${identifier}', ${active ? 1 : 0}, '1column', '${marker}')`);
         const id = sql(`SELECT page_id FROM cms_page WHERE identifier = '${identifier}'`).split('\n').pop()!.trim();
         sql(`INSERT INTO cms_page_store (page_id, store_id) VALUES (${id}, 0)`);
+        sql(`INSERT INTO url_rewrite (entity_type, entity_id, request_path, target_path, store_id) VALUES ('cms-page', ${id}, '${identifier}', 'cms/page/view/page_id/${id}', 1)`);
         return id;
     });
 }
