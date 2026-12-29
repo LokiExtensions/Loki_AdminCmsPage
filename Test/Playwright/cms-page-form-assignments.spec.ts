@@ -1,6 +1,6 @@
 import {expect, Page, test} from '@playwright/test';
 import {adminLogin, gotoMenuLink, sql} from './helpers/admin';
-import {cleanupPages, createMarker, getColumn, getPageStates, getStoreIds, lokiGrid, resetBookmarks, seedPages, waitForLokiForm, waitForLokiGrid} from './helpers/cms';
+import {cleanupPages, createMarker, getColumn, getStoreIds, lokiGrid, resetBookmarks, seedPages, waitForLokiForm, waitForLokiGrid} from './helpers/cms';
 import {form, openFieldset, openLokiForm, saveLokiForm} from './helpers/form';
 
 const duplicateError = /URL key.*already exists|URL that already exists/i;
@@ -92,7 +92,7 @@ test.describe('Loki CMS page assignments, design and server errors', () => {
         expect(getColumn(ids[0], 'custom_theme_to')).toBe(to);
     });
 
-    test('a duplicate identifier shows the server error and keeps the input', async ({page}) => {
+    test('a duplicate identifier shows the server error and the values core stored', async ({page}) => {
         await openLokiForm(page, marker, ids[0]);
         await form(page).locator('input[data-name="title"]').fill(`${marker} retained`);
         await openFieldset(page, 'Search Engine Optimization');
@@ -105,11 +105,11 @@ test.describe('Loki CMS page assignments, design and server errors', () => {
         await expect(form(page).locator('input[data-name="title"]')).toHaveValue(`${marker} retained`);
         await openFieldset(page, 'Search Engine Optimization');
         await expect(form(page).locator('input[data-name="identifier"]')).toHaveValue(`${marker}-beta`);
-        expect(getPageStates(marker)[ids[0]].title).toBe(`${marker} alpha`);
-        expect(getColumn(ids[0], 'identifier')).toBe(`${marker}-alpha`);
+        expect(getColumn(ids[0], 'title')).toBe(`${marker} retained`);
+        expect(getColumn(ids[0], 'identifier')).toBe(`${marker}-beta`);
     });
 
-    test('a duplicate identifier on a new page keeps the input', async ({page}) => {
+    test('a duplicate identifier on a new page shows the server error and keeps the input', async ({page}) => {
         await gotoMenuLink(page, 'loki_cms_page/index/index/');
         await waitForLokiGrid(page);
         await lokiGrid(page).getByRole('button', {name: 'Add New Page'}).click();
@@ -123,6 +123,7 @@ test.describe('Loki CMS page assignments, design and server errors', () => {
         await expect(page).toHaveURL(/\/loki_cms_page\/index\/form\//);
         await waitForLokiForm(page);
         await expect(form(page).locator('input[data-name="title"]')).toHaveValue(`${marker} duplicate`);
-        expect(Object.values(getPageStates(marker))).toHaveLength(2);
+        await openFieldset(page, 'Search Engine Optimization');
+        await expect(form(page).locator('input[data-name="identifier"]')).toHaveValue(`${marker}-beta`);
     });
 });

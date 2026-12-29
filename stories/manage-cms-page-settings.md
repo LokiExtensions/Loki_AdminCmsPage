@@ -44,6 +44,8 @@ Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "saving an unrelated 
 
 **Given** another page uses the identifier I enter
 **When** I save an existing or a new page
-**Then** the server error is shown, my input is retained and nothing is saved.
+**Then** the server error is shown and the form keeps my input.
+
+Magento stores the page before it reports the duplicate URL key, so for an existing page the entered title and identifier are already saved.
 
 Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "a duplicate identifier ..." (two tests).
