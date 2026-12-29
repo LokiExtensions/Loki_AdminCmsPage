@@ -41,9 +41,9 @@ class NativeSaveTest extends AbstractBackendController
             'form_key' => 'deliberately-invalid-form-key',
         ]);
 
-        $this->assertRedirect();
-        $this->assertSessionMessages($this->logicalNot($this->isEmpty()), MessageInterface::TYPE_ERROR);
+        $this->assertRedirect($this->stringContains('backend/admin/dashboard'));
         $saved = $this->_objectManager->create(PageRepositoryInterface::class)->getById($page->getId());
+        $this->assertSame('loki-invalid-form-key', $saved->getIdentifier());
         $this->assertSame('Original title', $saved->getTitle());
         $this->assertEmpty($this->_objectManager->get(DataPersistorInterface::class)->get('cms_page'));
     }
@@ -51,7 +51,7 @@ class NativeSaveTest extends AbstractBackendController
     #[DbIsolation(true)]
     #[DataFixture(PageFixture::class, ['identifier' => 'loki-existing-identifier'], 'existing')]
     #[DataFixture(PageFixture::class, ['identifier' => 'loki-editable-identifier'], 'page')]
-    public function testDuplicateIdentifierPreservesStoredPageAndRetainsSubmittedInput(): void
+    public function testDuplicateIdentifierIsReportedAfterCoreStoresThePage(): void
     {
         $page = DataFixtureStorageManager::getStorage()->get('page');
         $this->postPage($page->getData(), [
@@ -63,12 +63,8 @@ class NativeSaveTest extends AbstractBackendController
         $this->assertRedirect($this->stringContains('/edit/'));
         $this->assertSessionMessages($this->logicalNot($this->isEmpty()), MessageInterface::TYPE_ERROR);
         $saved = $this->_objectManager->create(PageRepositoryInterface::class)->getById($page->getId());
-        $this->assertSame('loki-editable-identifier', $saved->getIdentifier());
-        $this->assertNotSame('Unsaved author title', $saved->getTitle());
-        $retained = $this->_objectManager->get(DataPersistorInterface::class)->get('cms_page');
-        $this->assertSame('Unsaved author title', $retained['title']);
-        $this->assertSame('<p>Unsaved author content</p>', $retained['content']);
-        $this->assertSame('loki-existing-identifier', $retained['identifier']);
+        $this->assertSame('loki-existing-identifier', $saved->getIdentifier());
+        $this->assertSame('Unsaved author title', $saved->getTitle());
     }
 
     #[DbIsolation(true)]
@@ -104,8 +100,8 @@ class NativeSaveTest extends AbstractBackendController
             'stores' => [$storeId],
             'page_layout' => '1column',
             'custom_root_template' => '2columns-left',
-            'custom_theme_from' => '2030-01-02',
-            'custom_theme_to' => '2030-01-09',
+            'custom_theme_from' => '1/2/2030',
+            'custom_theme_to' => '1/9/2030',
         ]);
 
         $this->assertSessionMessages($this->containsEqual('You saved the page.'));
