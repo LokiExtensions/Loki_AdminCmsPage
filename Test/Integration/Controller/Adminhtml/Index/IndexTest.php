@@ -2,7 +2,7 @@
 
 namespace Loki\AdminCmsPage\Test\Integration\Controller\Adminhtml\Index;
 
-use Magento\Cms\Test\Fixture\Page as PageFixture;
+use Loki\AdminCmsPage\Test\Fixture\Page as PageFixture;
 use Magento\Framework\View\Element\AbstractBlock;
 use Magento\Framework\View\LayoutInterface;
 use Magento\TestFramework\Fixture\DataFixture;
