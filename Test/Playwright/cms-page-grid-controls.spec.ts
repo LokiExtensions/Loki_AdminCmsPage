@@ -17,8 +17,6 @@ import {
     waitForLokiGrid,
 } from './helpers/cms';
 
-test.describe.configure({mode: 'serial'});
-
 let marker = '';
 let ids: string[] = [];
 

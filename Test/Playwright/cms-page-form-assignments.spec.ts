@@ -1,9 +1,7 @@
 import {expect, Page, test} from '@playwright/test';
-import {adminLogin, gotoMenuLink} from './helpers/admin';
+import {adminLogin, gotoMenuLink, sql} from './helpers/admin';
 import {cleanupPages, createMarker, getColumn, getPageStates, getStoreIds, lokiGrid, resetBookmarks, seedPages, waitForLokiForm, waitForLokiGrid} from './helpers/cms';
 import {form, openFieldset, openLokiForm, saveLokiForm} from './helpers/form';
-
-test.describe.configure({mode: 'serial'});
 
 const duplicateError = /URL key.*already exists|URL that already exists/i;
 
@@ -78,6 +76,20 @@ test.describe('Loki CMS page assignments, design and server errors', () => {
 
         await page.goto(`/${marker}-alpha`);
         await expect(page.locator('body')).toHaveClass(/page-layout-2columns-right/);
+    });
+
+    test('saving an unrelated field keeps the scheduled design dates', async ({page}) => {
+        const from = isoDate(-2);
+        const to = isoDate(2);
+        sql(`UPDATE cms_page SET custom_theme_from = '${from}', custom_theme_to = '${to}' WHERE page_id = ${ids[0]}`);
+
+        await openLokiForm(page, marker, ids[0]);
+        await form(page).locator('input[data-name="title"]').fill(`${marker} retitled`);
+        await saveLokiForm(page);
+
+        expect(getColumn(ids[0], 'title')).toBe(`${marker} retitled`);
+        expect(getColumn(ids[0], 'custom_theme_from')).toBe(from);
+        expect(getColumn(ids[0], 'custom_theme_to')).toBe(to);
     });
 
     test('a duplicate identifier shows the server error and keeps the input', async ({page}) => {

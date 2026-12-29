@@ -1,5 +1,5 @@
 %title: Author CMS page content in the Loki form
-%status: complete
+%status: pending
 ---
 
 **As a** content editor,

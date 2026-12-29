@@ -1,5 +1,5 @@
 %title: Manage CMS page assignments and design in the Loki form
-%status: complete
+%status: pending
 ---
 
 **As a** content editor,
@@ -31,6 +31,14 @@ Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "the design layout is
 **Then** the dates are stored and the storefront page uses the scheduled layout.
 
 Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "a scheduled design update is saved and applied within its date range".
+
+### when-page-with-scheduled-dates-is-saved
+
+**Given** a page with a scheduled design date range
+**When** I change only the title and save
+**Then** the dates stay unchanged.
+
+Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "saving an unrelated field keeps the scheduled design dates".
 
 ### when-identifier-already-exists
 

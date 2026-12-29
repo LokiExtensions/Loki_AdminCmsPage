@@ -4,8 +4,6 @@ import {cleanupPages, createMarker, getColumn, resetBookmarks, seedPages, setCon
 import {isPageBuilderInstalled, overrideConfig} from './helpers/config';
 import {form, openFieldset, openLokiForm, saveLokiForm} from './helpers/form';
 
-test.describe.configure({mode: 'serial'});
-
 let marker = '';
 let ids: string[] = [];
 
@@ -33,7 +31,7 @@ function createVariable(): void {
 async function editTitleAndSave(page: Page): Promise<void> {
     await openLokiForm(page, marker, ids[0]);
     await openFieldset(page, 'Content');
-    await expect(form(page).locator('[data-native-editor][data-name="content"] > div > *').first()).toBeAttached();
+    await expect(form(page).locator('[data-native-editor][data-name="content"] > [x-ignore] > *').first()).toBeAttached({timeout: 30000});
     await page.waitForLoadState('networkidle');
     await form(page).locator('input[data-name="title"]').fill(`${marker} retitled`);
     await saveLokiForm(page);
