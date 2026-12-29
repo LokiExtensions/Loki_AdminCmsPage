@@ -14,3 +14,6 @@ bin/magento module:enable Loki_AdminCmsPage
 
 ## Permissions
 The grid requires the ACL resource `Magento_Cms::page`. Inline editing requires `Magento_Cms::save`, like in the core grid.
+
+## Browser tests
+The tests in `Test/Playwright/` change data and configuration. Run them with a single worker against a disposable shop, logged in as a dedicated test administrator.
