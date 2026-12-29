@@ -28,7 +28,27 @@ export function getPageStates(marker: string): Record<string, {title: string, ac
     return states;
 }
 
+export function hex(value: string): string {
+    return Buffer.from(value, 'utf8').toString('hex');
+}
+
+export function setContent(id: string, content: string): void {
+    sql(`UPDATE cms_page SET content = UNHEX('${hex(content)}') WHERE page_id = ${id}`);
+}
+
+export function getColumn(id: string, column: string): string {
+    const value = sql(`SELECT CONCAT('hex:', HEX(IFNULL(${column}, ''))) FROM cms_page WHERE page_id = ${id}`)
+        .split('\n').find(row => row.startsWith('hex:'))!.slice(4).trim();
+    return Buffer.from(value, 'hex').toString('utf8');
+}
+
+export function getStoreIds(id: string): string[] {
+    return sql(`SELECT store_id FROM cms_page_store WHERE page_id = ${id} ORDER BY store_id`)
+        .split('\n').map(row => row.trim()).filter(row => /^\d+$/.test(row));
+}
+
 export function cleanupPages(marker: string): void {
+    sql(`DELETE FROM url_rewrite WHERE request_path LIKE '${marker}-%'`);
     sql(`DELETE FROM cms_page WHERE identifier LIKE '${marker}-%' OR title LIKE '${marker}%'`);
 }
 

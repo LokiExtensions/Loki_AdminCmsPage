@@ -1,34 +1,9 @@
 import {expect, Page, test} from '@playwright/test';
 import {adminLogin, gotoMenuLink, sql} from './helpers/admin';
+import {fieldsetTitle, form, openFieldset, openLokiForm} from './helpers/form';
 import {cleanupPages, createMarker, getPageStates, lokiGrid, lokiSearch, resetBookmarks, seedPages, waitForLokiForm, waitForLokiGrid} from './helpers/cms';
 
 test.describe.configure({mode: 'serial'});
-
-async function openLokiForm(page: Page, marker: string, id: string): Promise<void> {
-    await gotoMenuLink(page, 'loki_cms_page/index/index/');
-    await waitForLokiGrid(page);
-    await lokiSearch(page, marker);
-    await lokiGrid(page).locator(`tr[data-item-id="${id}"] [data-action="edit"] a`).click();
-    await expect(page).toHaveURL(new RegExp(`/loki_cms_page/index/form/page_id/${id}/`));
-    await waitForLokiForm(page);
-    await expect(page.locator('.loki-form input[data-name="title"]')).not.toHaveValue('');
-}
-
-function form(page: Page) {
-    return page.locator('.loki-form');
-}
-
-function fieldsetTitle(page: Page, label: string) {
-    return form(page).locator('.fieldset-wrapper-title').filter({has: page.getByText(label, {exact: true})});
-}
-
-async function openFieldset(page: Page, label: string): Promise<void> {
-    const title = fieldsetTitle(page, label);
-    if (await title.getAttribute('aria-expanded') !== 'true') {
-        await title.click();
-    }
-    await expect(title).toHaveAttribute('aria-expanded', 'true');
-}
 
 test.describe('Loki CMS page form has parity with the core cms_page_form', () => {
     let marker = '';
