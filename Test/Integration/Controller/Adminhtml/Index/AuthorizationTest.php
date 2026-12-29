@@ -45,7 +45,7 @@ class AuthorizationTest extends AbstractBackendController
     {
         $this->deny('Magento_Cms::page');
         $this->getRequest()->setParam('isAjax', 'true');
-        $this->getRequest()->setHeader('X-Requested-With', 'XMLHttpRequest');
+        $this->getRequest()->getHeaders()->addHeaderLine('X-Requested-With', 'XMLHttpRequest');
         $this->dispatch($this->uri);
 
         $this->assertSame(403, $this->getResponse()->getHttpResponseCode());
