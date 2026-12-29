@@ -1,6 +1,6 @@
 import {expect, Locator, Page} from '@playwright/test';
 import {randomBytes} from 'node:crypto';
-import {sql} from './admin';
+import {adminUsername, sql} from './admin';
 
 export function createMarker(): string {
     return 'lokiqa' + randomBytes(5).toString('hex').replace(/[0-9]/g, c => 'ghijklmnop'[Number(c)]);
@@ -33,7 +33,8 @@ export function cleanupPages(marker: string): void {
 }
 
 export function resetBookmarks(): void {
-    sql(`DELETE FROM ui_bookmark WHERE namespace = 'cms_page_listing'`);
+    const username = adminUsername.replace(/\\/g, '\\\\').replace(/'/g, "''");
+    sql(`DELETE b FROM ui_bookmark b INNER JOIN admin_user u ON u.user_id = b.user_id WHERE b.namespace = 'cms_page_listing' AND u.username = '${username}'`);
 }
 
 export function lokiGrid(page: Page): Locator {
