@@ -7,13 +7,14 @@
         "loki-components"
     ],
     "require": {
-        "loki/magento2-admin-components": "^1.2",
+        "loki/magento2-admin-components": "^1.5",
         "magento/framework": "^102.0 | ^103.0",
         "magento/module-backend": "^101.0 | ^102.0",
         "magento/module-cms": "^104.0",
         "php": ">=8.2 <8.6"
     },
     "require-dev": {
+        "giorgiosironi/eris": "^1.0",
         "phpunit/phpunit": "^10.5",
         "yireo/magento2-integration-test-helper": "~0.0"
     },
