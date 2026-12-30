@@ -43,9 +43,15 @@ Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "saving an unrelated 
 ### when-identifier-already-exists
 
 **Given** another page uses the identifier I enter
-**When** I save an existing or a new page
-**Then** the server error is shown and the form keeps my input.
+**When** I save an existing page
+**Then** the server error is shown, nothing is saved and the form shows the stored values, like in the core form.
 
-Magento stores the page before it reports the duplicate URL key, so for an existing page the entered title and identifier are already saved.
+Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "a duplicate identifier shows the server error and saves nothing".
 
-Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "a duplicate identifier ..." (two tests).
+### when-new-page-identifier-already-exists
+
+**Given** another page uses the identifier I enter
+**When** I save a new page
+**Then** the server error is shown, my input is retained and no page is created.
+
+Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "a duplicate identifier on a new page shows the server error and keeps the input".

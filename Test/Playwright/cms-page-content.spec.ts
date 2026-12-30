@@ -140,9 +140,9 @@ test.describe('CMS page native WYSIWYG tools', () => {
     test('content edited in the source view is saved unchanged', async ({page}) => {
         const editor = form(page).locator('[data-native-editor][data-name="content"]');
         const textarea = editor.locator('textarea').first();
-        if (!await textarea.isVisible()) {
-            await editor.getByRole('button', {name: 'Show / Hide Editor'}).click();
-        }
+        await expect(editor.locator('.tox-tinymce')).toBeVisible({timeout: 30000});
+        await editor.getByRole('button', {name: 'Show / Hide Editor'}).click();
+        await expect(textarea).toBeVisible();
         const content = directiveContent();
         await textarea.fill(content);
         await textarea.blur();
