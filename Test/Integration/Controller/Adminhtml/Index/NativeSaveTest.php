@@ -48,10 +48,10 @@ class NativeSaveTest extends AbstractBackendController
         $this->assertEmpty($this->_objectManager->get(DataPersistorInterface::class)->get('cms_page'));
     }
 
-    #[DbIsolation(true)]
+    #[DbIsolation(false)]
     #[DataFixture(PageFixture::class, ['identifier' => 'loki-existing-identifier'], 'existing')]
     #[DataFixture(PageFixture::class, ['identifier' => 'loki-editable-identifier'], 'page')]
-    public function testDuplicateIdentifierIsReportedAfterCoreStoresThePage(): void
+    public function testDuplicateIdentifierIsReportedAndNothingIsStored(): void
     {
         $page = DataFixtureStorageManager::getStorage()->get('page');
         $this->postPage($page->getData(), [
@@ -63,8 +63,11 @@ class NativeSaveTest extends AbstractBackendController
         $this->assertRedirect($this->stringContains('/edit/'));
         $this->assertSessionMessages($this->logicalNot($this->isEmpty()), MessageInterface::TYPE_ERROR);
         $saved = $this->_objectManager->create(PageRepositoryInterface::class)->getById($page->getId());
-        $this->assertSame('loki-existing-identifier', $saved->getIdentifier());
-        $this->assertSame('Unsaved author title', $saved->getTitle());
+        $this->assertSame('loki-editable-identifier', $saved->getIdentifier());
+        $this->assertNotSame('Unsaved author title', $saved->getTitle());
+        $retained = $this->_objectManager->get(DataPersistorInterface::class)->get('cms_page');
+        $this->assertSame('loki-existing-identifier', $retained['identifier']);
+        $this->assertSame('<p>Unsaved author content</p>', $retained['content']);
     }
 
     #[DbIsolation(true)]
