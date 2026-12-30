@@ -18,6 +18,13 @@ export async function openFieldset(page: Page, label: string): Promise<void> {
     await expect(title).toHaveAttribute('aria-expanded', 'true');
 }
 
+export async function openContentEditor(page: Page): Promise<void> {
+    await openFieldset(page, 'Content');
+    const editor = form(page).locator('[data-native-editor][data-name="content"]');
+    await expect(editor.locator('[data-editor-target] > *').first()).toBeAttached({timeout: 30000});
+    await expect(editor.getByRole('status')).toBeHidden({timeout: 30000});
+}
+
 export async function openLokiForm(page: Page, marker: string, id: string): Promise<void> {
     await gotoMenuLink(page, 'loki_cms_page/index/index/');
     await waitForLokiGrid(page);

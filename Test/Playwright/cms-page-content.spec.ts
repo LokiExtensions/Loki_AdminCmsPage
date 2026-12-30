@@ -2,7 +2,7 @@ import {expect, Page, test} from '@playwright/test';
 import {adminLogin, gotoMenuLink, sql} from './helpers/admin';
 import {cleanupPages, createMarker, getColumn, lokiGrid, lokiSearch, resetBookmarks, seedPages, setContent, waitForLokiGrid} from './helpers/cms';
 import {isPageBuilderInstalled, overrideConfig} from './helpers/config';
-import {form, openFieldset, openLokiForm, saveLokiForm} from './helpers/form';
+import {form, openContentEditor, openFieldset, openLokiForm, saveLokiForm} from './helpers/form';
 
 let marker = '';
 let ids: string[] = [];
@@ -31,7 +31,7 @@ function createVariable(): void {
 async function editTitleAndSave(page: Page, openContent = false): Promise<void> {
     await openLokiForm(page, marker, ids[0]);
     if (openContent) {
-        await openFieldset(page, 'Content');
+        await openContentEditor(page);
     }
     await page.waitForLoadState('networkidle');
     await form(page).locator('input[data-name="title"]').fill(`${marker} retitled`);
@@ -102,6 +102,8 @@ test.describe('CMS page editor loading', () => {
         await lokiGrid(page).locator(`tr[data-item-id="${ids[0]}"] [data-action="edit"] a`).click();
         await expect(form(page).locator('input[data-name="title"]')).toHaveValue(`${marker} alpha`);
         await form(page).locator('input[data-name="title"]').fill(`${marker} early`);
+        await openFieldset(page, 'Content');
+        await expect(form(page).locator('[data-native-editor][data-name="content"]').getByRole('status')).toBeVisible();
         await form(page).getByRole('button', {name: 'Save', exact: true}).click();
 
         await expect(page.getByText('You saved the page.')).toBeVisible({timeout: 30000});
@@ -115,7 +117,7 @@ test.describe('CMS page native WYSIWYG tools', () => {
     test.beforeEach(async ({page}) => {
         restoreConfig = isPageBuilderInstalled() ? overrideConfig('cms/pagebuilder/enabled', '0') : null;
         await openLokiForm(page, marker, ids[0]);
-        await openFieldset(page, 'Content');
+        await openContentEditor(page);
     });
 
     test.afterEach(() => {
