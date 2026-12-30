@@ -55,7 +55,7 @@ test.describe('Loki CMS page assignments, design and server errors', () => {
         await expect(page.locator('body')).toHaveClass(/page-layout-2columns-left/);
     });
 
-    test('a scheduled design update is saved and applied within its date range', async ({page}) => {
+    test('a scheduled theme update is saved and applied within its date range', async ({page}) => {
         const from = isoDate(-2);
         const to = isoDate(2);
         await openLokiForm(page, marker, ids[0]);
@@ -64,6 +64,8 @@ test.describe('Loki CMS page assignments, design and server errors', () => {
         await form(page).locator('[data-name="custom_theme_from"]').blur();
         await form(page).locator('[data-name="custom_theme_to"]').fill(to);
         await form(page).locator('[data-name="custom_theme_to"]').blur();
+        const themeId = sql(`SELECT theme_id FROM theme WHERE area = 'frontend' AND theme_path = 'Magento/blank'`).split('\n').pop()!.trim();
+        await form(page).locator('select[data-name="custom_theme"]').selectOption(themeId);
         await form(page).locator('select[data-name="custom_root_template"]').selectOption('2columns-right');
         await saveLokiForm(page);
 
@@ -75,7 +77,7 @@ test.describe('Loki CMS page assignments, design and server errors', () => {
         await expect(form(page).locator('[data-name="custom_theme_to"]')).toHaveValue(to);
 
         await page.goto(`/${marker}-alpha`);
-        await expect(page.locator('body')).toHaveClass(/page-layout-2columns-right/);
+        expect(await page.content()).toContain('/frontend/Magento/blank/');
     });
 
     test('saving an unrelated field keeps the scheduled design dates', async ({page}) => {

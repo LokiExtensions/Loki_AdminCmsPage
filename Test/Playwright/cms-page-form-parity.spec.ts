@@ -3,8 +3,6 @@ import {adminLogin, gotoMenuLink, sql} from './helpers/admin';
 import {fieldsetTitle, form, openFieldset, openLokiForm} from './helpers/form';
 import {cleanupPages, createMarker, getPageStates, lokiGrid, lokiSearch, resetBookmarks, seedPages, waitForLokiForm, waitForLokiGrid} from './helpers/cms';
 
-test.describe.configure({mode: 'serial'});
-
 test.describe('Loki CMS page form has parity with the core cms_page_form', () => {
     let marker = '';
     let ids: string[] = [];

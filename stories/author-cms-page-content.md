@@ -11,14 +11,14 @@
 ### when-unrelated-field-is-saved
 
 **Given** a page with HTML, media, widget, variable and store URL directives
-**When** I change only the title and save
-**Then** the content is stored unchanged.
+**When** I change only the title and save without opening the Content section
+**Then** the content is stored unchanged, like in the core form.
 
-Test: `Test/Playwright/cms-page-content.spec.ts`, "saving an unrelated field preserves HTML and directives".
+Test: `Test/Playwright/cms-page-content.spec.ts`, "saving without opening Content preserves HTML and directives".
 
 ### when-page-is-viewed-on-storefront
 
-**Given** a saved page with directives
+**Given** a page with directives that was saved with the Content section open
 **When** I open it on the storefront
 **Then** the HTML and the output of every directive are shown.
 
@@ -27,18 +27,18 @@ Test: `Test/Playwright/cms-page-content.spec.ts`, "the storefront renders the sa
 ### when-page-contains-page-builder-markup
 
 **Given** Page Builder is enabled and a page contains Page Builder markup
-**When** I change only the title and save
-**Then** the markup is stored unchanged and rendered on the storefront.
+**When** I change only the title and save without opening the Content section
+**Then** the markup is stored unchanged and rendered on the storefront, like in the core form.
 
-Test: `Test/Playwright/cms-page-content.spec.ts`, "saving an unrelated field preserves Page Builder markup".
+Test: `Test/Playwright/cms-page-content.spec.ts`, "saving without opening Content preserves Page Builder markup".
 
 ### when-insert-button-is-clicked
 
 **Given** the native WYSIWYG editor is shown
-**When** I click "Insert Widget...", "Insert Variable..." or "Insert Image..."
-**Then** the matching native dialog opens.
+**When** I click the "Insert Widget", "Insert Variable" or "Insert/edit image" toolbar button
+**Then** the matching dialog opens.
 
-Test: `Test/Playwright/cms-page-content.spec.ts`, "opens the native dialog".
+Test: `Test/Playwright/cms-page-content.spec.ts`, "toolbar button opens its dialog".
 
 ### when-source-content-is-edited
 
@@ -47,3 +47,11 @@ Test: `Test/Playwright/cms-page-content.spec.ts`, "opens the native dialog".
 **Then** the content is stored as entered.
 
 Test: `Test/Playwright/cms-page-content.spec.ts`, "content edited in the source view is saved unchanged".
+
+### when-saving-while-the-editor-loads
+
+**Given** the editor is still loading
+**When** I click "Save"
+**Then** the page is saved.
+
+Test: `Test/Playwright/cms-page-content.spec.ts`, "\"Save\" clicked while the editor is still loading saves the page".

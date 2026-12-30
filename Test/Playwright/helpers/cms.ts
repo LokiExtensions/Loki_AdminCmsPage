@@ -112,4 +112,5 @@ export async function waitForLokiForm(page: Page): Promise<void> {
         const form = document.querySelector('.loki-form') as (Element & {_x_dataStack?: unknown[]}) | null;
         return !!form && Array.isArray(form._x_dataStack) && form._x_dataStack.length > 0;
     });
+    await expect(page.locator('.loki-form [data-native-editor] [role="status"]')).toBeHidden({timeout: 30000});
 }

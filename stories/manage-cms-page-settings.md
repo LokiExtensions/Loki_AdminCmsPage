@@ -27,10 +27,10 @@ Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "the design layout is
 ### when-design-update-is-scheduled
 
 **Given** a page without a scheduled design update
-**When** I set a date range including today with another layout and save
-**Then** the dates are stored and the storefront page uses the scheduled layout.
+**When** I set a date range including today with another theme and layout and save
+**Then** the values are stored and shown again and the storefront page uses the scheduled theme.
 
-Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "a scheduled design update is saved and applied within its date range".
+Test: `Test/Playwright/cms-page-form-assignments.spec.ts`, "a scheduled theme update is saved and applied within its date range".
 
 ### when-page-with-scheduled-dates-is-saved
 

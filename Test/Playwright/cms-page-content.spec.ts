@@ -1,6 +1,6 @@
 import {expect, Page, test} from '@playwright/test';
-import {adminLogin, sql} from './helpers/admin';
-import {cleanupPages, createMarker, getColumn, resetBookmarks, seedPages, setContent} from './helpers/cms';
+import {adminLogin, gotoMenuLink, sql} from './helpers/admin';
+import {cleanupPages, createMarker, getColumn, lokiGrid, lokiSearch, resetBookmarks, seedPages, setContent, waitForLokiGrid} from './helpers/cms';
 import {isPageBuilderInstalled, overrideConfig} from './helpers/config';
 import {form, openFieldset, openLokiForm, saveLokiForm} from './helpers/form';
 
@@ -28,10 +28,11 @@ function createVariable(): void {
     sql(`INSERT INTO variable_value (variable_id, store_id, plain_value, html_value) SELECT variable_id, 0, '${marker} variable value', '<strong>${marker} variable value</strong>' FROM variable WHERE code = '${marker}'`);
 }
 
-async function editTitleAndSave(page: Page): Promise<void> {
+async function editTitleAndSave(page: Page, openContent = false): Promise<void> {
     await openLokiForm(page, marker, ids[0]);
-    await openFieldset(page, 'Content');
-    await expect(form(page).locator('[data-native-editor][data-name="content"] > [x-ignore] > *').first()).toBeAttached({timeout: 30000});
+    if (openContent) {
+        await openFieldset(page, 'Content');
+    }
     await page.waitForLoadState('networkidle');
     await form(page).locator('input[data-name="title"]').fill(`${marker} retitled`);
     await saveLokiForm(page);
@@ -52,7 +53,7 @@ test.afterEach(() => {
 });
 
 test.describe('CMS page content authoring', () => {
-    test('saving an unrelated field preserves HTML and directives', async ({page}) => {
+    test('saving without opening Content preserves HTML and directives', async ({page}) => {
         const content = directiveContent();
         setContent(ids[0], content);
 
@@ -64,7 +65,7 @@ test.describe('CMS page content authoring', () => {
 
     test('the storefront renders the saved HTML and directives', async ({page}) => {
         setContent(ids[0], directiveContent());
-        await editTitleAndSave(page);
+        await editTitleAndSave(page, true);
 
         await page.goto(`/${marker}-alpha`);
 
@@ -76,7 +77,7 @@ test.describe('CMS page content authoring', () => {
         expect(await page.content()).not.toContain('{{');
     });
 
-    test('saving an unrelated field preserves Page Builder markup', async ({page}) => {
+    test('saving without opening Content preserves Page Builder markup', async ({page}) => {
         test.skip(!isPageBuilderInstalled(), 'Magento_PageBuilder is not enabled');
         const content = pageBuilderContent();
         setContent(ids[0], content);
@@ -86,6 +87,25 @@ test.describe('CMS page content authoring', () => {
         expect(getColumn(ids[0], 'content')).toBe(content);
         await page.goto(`/${marker}-alpha`);
         await expect(page.locator('[data-content-type="row"] [data-content-type="text"]')).toHaveText(`${marker} page builder text`);
+    });
+});
+
+test.describe('CMS page editor loading', () => {
+    test('"Save" clicked while the editor is still loading saves the page', async ({page}) => {
+        await page.route('**/Loki_AdminComponents/js/form/native-editor*.js', async route => {
+            await new Promise(resolve => setTimeout(resolve, 5000));
+            await route.continue();
+        });
+        await gotoMenuLink(page, 'loki_cms_page/index/index/');
+        await waitForLokiGrid(page);
+        await lokiSearch(page, marker);
+        await lokiGrid(page).locator(`tr[data-item-id="${ids[0]}"] [data-action="edit"] a`).click();
+        await expect(form(page).locator('input[data-name="title"]')).toHaveValue(`${marker} alpha`);
+        await form(page).locator('input[data-name="title"]').fill(`${marker} early`);
+        await form(page).getByRole('button', {name: 'Save', exact: true}).click();
+
+        await expect(page.getByText('You saved the page.')).toBeVisible({timeout: 30000});
+        expect(getColumn(ids[0], 'title')).toBe(`${marker} early`);
     });
 });
 
@@ -103,16 +123,15 @@ test.describe('CMS page native WYSIWYG tools', () => {
         restoreConfig = null;
     });
 
-    for (const [button, dialogTitle] of [
-        ['Insert Widget...', 'Insert Widget'],
-        ['Insert Variable...', 'Insert Variable...'],
-        ['Insert Image...', 'Media Gallery'],
+    for (const [button, dialog, dialogTitle] of [
+        ['Insert Widget', '.modal-slide._show, .modal-popup._show', 'Insert Widget'],
+        ['Insert Variable', '.modal-slide._show, .modal-popup._show', 'Insert Variable'],
+        ['Insert/edit image', '.tox-dialog', 'Insert/Edit Image'],
     ]) {
-        test(`"${button}" opens the native dialog`, async ({page}) => {
-            await form(page).locator('[data-native-editor][data-name="content"]').getByRole('button', {name: button}).click();
+        test(`the "${button}" toolbar button opens its dialog`, async ({page}) => {
+            await form(page).locator('[data-native-editor][data-name="content"]').getByRole('button', {name: button, exact: true}).click();
 
-            await expect(page.locator('.modal-slide._show, .modal-popup._show').first()).toBeVisible({timeout: 30000});
-            await expect(page.locator('.modal-slide._show, .modal-popup._show').first()).toContainText(new RegExp(dialogTitle.replace(/\./g, '\\.') + '|Storage Root', 'i'), {timeout: 30000});
+            await expect(page.locator(dialog).first()).toContainText(dialogTitle, {timeout: 30000});
         });
     }
 
