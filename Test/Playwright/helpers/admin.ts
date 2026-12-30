@@ -17,8 +17,9 @@ export async function adminLogin(page: Page): Promise<void> {
 export function magento(...args: string[]): string {
     const root = process.env.MAGENTO_ROOT || '/tmp/magento';
     const phpContainer = process.env.PHP_CONTAINER;
+    const user = process.env.CI ? ['-u', 'root'] : [];
     return (phpContainer
-        ? execFileSync('docker', ['exec', '-w', root, phpContainer, ...args], {encoding: 'utf8'})
+        ? execFileSync('docker', ['exec', ...user, '-w', root, phpContainer, ...args], {encoding: 'utf8'})
         : execFileSync(args[0], args.slice(1), {cwd: root, encoding: 'utf8'})
     ).trimEnd();
 }
