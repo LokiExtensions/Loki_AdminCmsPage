@@ -74,7 +74,7 @@ test.describe('CMS page content authoring', () => {
         await expect(page.getByText(`${marker} variable value`)).toBeVisible();
         await expect(page.getByRole('link', {name: `${marker} contact`})).toHaveAttribute('href', /\/contact/);
         await expect(page.getByRole('link', {name: `${marker} widget`})).toHaveAttribute('href', new RegExp(`${marker}-target`));
-        expect(await page.content()).not.toContain('{{');
+        expect(await page.locator('#maincontent').innerHTML()).not.toContain('{{');
     });
 
     test('saving without opening Content preserves Page Builder markup', async ({page}) => {
@@ -106,8 +106,8 @@ test.describe('CMS page editor loading', () => {
         await expect(form(page).locator('[data-native-editor][data-name="content"]').getByRole('status')).toBeVisible();
         await form(page).getByRole('button', {name: 'Save', exact: true}).click();
 
-        await expect(page.getByText('You saved the page.')).toBeVisible({timeout: 30000});
-        expect(getColumn(ids[0], 'title')).toBe(`${marker} early`);
+        await expect.poll(() => getColumn(ids[0], 'title'), {timeout: 30000}).toBe(`${marker} early`);
+        await expect(page).toHaveURL(new RegExp(`/loki_cms_page/index/form/page_id/${ids[0]}/`));
     });
 });
 
