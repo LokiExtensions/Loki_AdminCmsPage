@@ -1,5 +1,5 @@
 %title: Manage CMS pages in the Loki grid
-%status: pending
+%status: complete
 ---
 
 **As a** content editor,

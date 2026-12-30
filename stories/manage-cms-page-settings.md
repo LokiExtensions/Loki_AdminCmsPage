@@ -1,5 +1,5 @@
 %title: Manage CMS page assignments and design in the Loki form
-%status: pending
+%status: complete
 ---
 
 **As a** content editor,
